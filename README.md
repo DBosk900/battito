@@ -1,6 +1,6 @@
 # Battito
 
-Studio musicale da telefono per rock, jazz e blues: un gruppo che suona brani sempre nuovi, un editor per comporre, strumenti dal vivo, registrazione della voce, accordatore e spartito. Si installa sulla schermata Home e funziona senza internet. Brani e registrazioni restano sul dispositivo.
+Studio musicale da telefono per rock, jazz e blues: un gruppo che suona brani sempre nuovi, un editor per comporre, strumenti dal vivo, registrazione della voce, accordatore, spartito, lezioni e libreria. Si installa sulla schermata Home e funziona senza internet. Brani e registrazioni restano sul dispositivo.
 
 **Apri:** https://dbosk900.github.io/battito/
 
@@ -11,7 +11,7 @@ Studio musicale da telefono per rock, jazz e blues: un gruppo che suona brani se
 
 ## File
 
-- `index.html`, `app.js`: schermate. `motore.js`: composizione e suono. `spartito.js`: notazione. `dal.js`, `cattura.js`: strumenti dal vivo, voce, accordatore. `mp3.js`: esportazione.
+- `index.html`, `app.js`: schermate. `motore.js`: composizione e suono. `spartito.js`: notazione. `dal.js`, `cattura.js`: strumenti dal vivo, voce, accordatore. `maestro.js`: lezioni, esercizi e aiutante. `mp3.js`: esportazione.
 - `suoni/`: strumenti campionati, estratti con `estrai.py`.
 - `crea_app.py`: rigenera `docs/`, la versione installabile pubblicata con GitHub Pages (`python3 crea_app.py`).
 

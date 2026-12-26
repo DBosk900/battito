@@ -21,11 +21,13 @@ const vuota=()=>[{v:0,n:[]}];
 // riscrive la battuta: figure con note più pause ricomposte
 function ricomponi(sc,ev){const L=BAR(sc),B=beatDi(sc),o=[];let x=0;const pausa=(a,b)=>spezza(a,b,B).forEach(d=>o.push({...fig(d),n:[]}));for(const q of ev.filter(q=>q.n.length).sort((a,b)=>a.t-b.t)){if(q.t>x)pausa(x,q.t);const f=fig(q.d),pz=f&&(f.t?q.d<8||q.t%4===0:q.t%3===0)?[q.d]:spezza(q.t,q.t+q.d,B);pz.forEach((d,i)=>o.push({...fig(d),n:q.n.map(n=>({...n})),l:i<pz.length-1?1:q.l?1:0}));x=q.t+q.d}if(!o.length)return vuota();if(x<L)pausa(x,L);return o}
 const aggiungiB=sc=>{sc.righi.forEach(r=>r.b.push(vuota()));sc.acc.push([])},MAXB=120;
-function metti(sc,r,t,d,n,l=0){const L=BAR(sc),R=sc.righi[r];while(d>0){const b=Math.floor(t/L),o=t%L,s=Math.min(d,L-o);while(R.b.length<=b){if(R.b.length>=MAXB)return false;aggiungiB(sc)}const ev=[];for(const q of conOn(R.b[b],L)){if(!q.e.n.length)continue;const z=q.t+q.d;if(z<=o||q.t>=o+s)ev.push({t:q.t,d:q.d,n:q.e.n,l:q.e.l});else if(q.t<o)ev.push({t:q.t,d:o-q.t,n:q.e.n,l:0})}
+function metti(sc,r,t,d,n,l=0){const L=BAR(sc),R=sc.righi[r];while(d>0){const b=Math.floor(t/L),o0=t%L,s=Math.min(d,L-o0);while(R.b.length<=b){if(R.b.length>=MAXB)return false;aggiungiB(sc)}const prova=o=>{const ev=[];for(const q of conOn(R.b[b],L)){if(!q.e.n.length)continue;const z=q.t+q.d;if(z<=o||q.t>=o+s)ev.push({t:q.t,d:q.d,n:q.e.n,l:q.e.l});else if(q.t<o)ev.push({t:q.t,d:o-q.t,n:q.e.n,l:0})}
     // nello stesso movimento terzine e figure normali non convivono: vince ciò che scrivi ora
     {const G={},vuole=x=>{if(x%6)G[Math.floor(x/12)]=x%3?2:3},giusto=(x,f)=>{const g=G[Math.floor(x/12)];return g&&x%g?f(x/g)*g:x};vuole(o);vuole(o+s);for(const q of ev){const z=q.t+q.d,a=giusto(q.t,Math.ceil),e=giusto(z,Math.floor);if(a!==q.t||e!==z){q.t=a;q.d=Math.max(0,e-a);if(e!==z)q.l=0}}}
     for(let i=ev.length;i--;)if(ev[i].d<=0)ev.splice(i,1);
-    if(n&&n.length)ev.push({t:o,d:s,n,l:d>s?1:l});R.b[b]=ricomponi(sc,ev);t+=s;d-=s}return true}
+    if(n&&n.length)ev.push({t:o,d:s,n,l:d>s?1:l});return ricomponi(sc,ev)},giusta=x=>Math.abs(x.reduce((a,e)=>a+dur(e,L),0)-L)<1e-9;let N=prova(o0);
+    // un inizio che nessuna figura può scrivere si sposta sul punto valido più vicino
+    for(const k of[s%3?s%4?2:4:3,12])if(!giusta(N))N=prova(o0-o0%k);if(!giusta(N))return false;R.b[b]=N;t+=s;d-=s}return true}
 const trova=(sc,r,t)=>{const L=BAR(sc),b=Math.floor(t/L),B=sc.righi[r]?.b[b];if(!B)return null;const q=conOn(B,L),i=q.findIndex(x=>t-b*L>=x.t&&t-b*L<x.t+x.d);return i<0?null:{r,b,i,e:B[i],t:b*L+q[i].t,d:q[i].d}};
 const eventi=(sc,r)=>{const L=BAR(sc),o=[];sc.righi[r].b.forEach((b,k)=>conOn(b,L).forEach(q=>o.push({...q,t:k*L+q.t,b:k})));return o};
 // note reali: le legate diventano una sola

@@ -33,7 +33,7 @@ r('</body></html>', '''<script>
 }
 </script></body></html>''')
 (A / 'index.html').write_text(s)
-for f in ('app.js', 'motore.js', 'spartito.js', 'dal.js', 'cattura.js', 'mp3.js', 'lame.js'): shutil.copy(R / f, A / f)
+for f in ('app.js', 'motore.js', 'spartito.js', 'dal.js', 'maestro.js', 'cattura.js', 'mp3.js', 'lame.js'): shutil.copy(R / f, A / f)
 for f in ('apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'): shutil.copy(R / 'app' / f, A / f)
 for f in (R / 'app' / 'caratteri').iterdir(): shutil.copy(f, A / 'caratteri' / f.name)
 for f in (R / 'suoni').iterdir():
