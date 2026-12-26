@@ -265,8 +265,9 @@ const TARGET={blues:.135,jazz:.115,rock:.165};
 function prepara(k,info,x){ // trova dove inizia davvero la prima nota: i decodificatori mp3 aggiungono un ritardo diverso
   const S=Math.round((info.s+.1)*SR);let pk=0;for(let i=0;i<S&&i<x.length;i++){const a=Math.abs(x[i]);if(a>pk)pk=a}let o=0;while(o<S&&Math.abs(x[o])<pk*.03)o++;
   return{x,S,o:Math.max(0,o-44),n:info.n,L:Math.round(info.s*SR)}}
-function suona(song,smp,{muti=[],guad=0,prog}={}){
-  const giro=song.giro?Math.round(song.giro*SR):0;let len=giro?giro+3*SR:Math.ceil(song.durata*SR);let L=new Float32Array(len),Rr=new Float32Array(len),W=new Float32Array(len),EC=song.mix&&ORD.some(k=>song.mix[k]?.[4])?new Float32Array(len):null,mx=MIX[song.genere],on=song.ev.filter(e=>!muti.includes(e.p));let cnt=0;
+function suona(song,smp,{muti=[],guad=0,vs=0,prog}={}){
+  const voci=(song.voci||[]).filter(v=>smp['v:'+v.id]&&!muti.includes('t'+v.id));
+  const giro=song.giro?Math.round(song.giro*SR):0;let len=giro?giro+3*SR:Math.ceil(song.durata*SR);let L=new Float32Array(len),Rr=new Float32Array(len),W=new Float32Array(len),EC=song.mix&&ORD.some(k=>song.mix[k]?.[4])||voci.some(v=>v.mx[3])?new Float32Array(len):null,mx=MIX[song.genere],on=song.ev.filter(e=>!muti.includes(e.p));let cnt=0;
   // un charleston chiuso ferma quello aperto
   const hats=on.filter(e=>e.dr&&(e.n===3||e.n===4||e.n===5));
   for(const e of on){if(prog&&++cnt%400===0)prog(cnt/on.length*.7);
@@ -278,6 +279,10 @@ function suona(song,smp,{muti=[],guad=0,prog}={}){
     for(let j=0;j<tot;j++){let q=rate;if(j<slide)q*=2**(e.sl*(1-j/slide)/12);if(e.vb&&j>9000)q*=1+.0045*Math.min(1,(j-9000)/9000)*Math.sin((j-9000)*2*Math.PI*5.3/SR);
       const u=ph|0;if(u>=lim)break;const f=ph-u,z=x[base+u]*(1-f)+x[base+u+1]*f;ph+=q;y+=lp*(z-y);let w=y;if(j>dn){const r=1-(j-dn)/rl;w*=r*r}if(ton){y2+=tc*(w-y2);if(ton<0){y3+=tc*(y2-y3);w=y3*(1-ton*.9)}else w+=(w-y2)*ton*1.6}if(j<48)w*=j/48;
       const k=st+j;L[k]+=w*gl;Rr[k]+=w*gr;W[k]+=w*g*rv;if(ec)EC[k]+=w*g*ec}}
+  // la voce sta sopra il gruppo: il suo livello segue quello degli strumenti
+  if(voci.length){if(!vs){let e=0;for(let j=0;j<len;j+=4)e+=L[j]*L[j]+Rr[j]*Rr[j];vs=Math.sqrt(e/(len/4)/2)||.05}
+    for(const v of voci){const x=smp['v:'+v.id].x,st=Math.round(v.t*SR),i0=Math.round(v.da*SR),n=Math.min(len-st,x.length-i0,Math.round((v.a-v.da)*SR)),g=vs/.14*1.25*(v.vol/100)**1.5,a=(v.mx[0]/100+1)*Math.PI/4,gl=g*Math.cos(a)*1.414,gr=g*Math.sin(a)*1.414,rv=.3*v.mx[1]/100,ton=v.mx[2]/50,ec=v.mx[3]/100*.5,tc=ton<0?.6*.3**-ton:.3;let y=0;
+      for(let j=0;j<n;j++){let w=x[i0+j];y+=tc*(w-y);w=ton<0?y*(1-ton*.4):w+(w-y)*ton*1.3;const f=Math.min(1,j/441,(n-j)/1323);w*=f;const k=st+j;if(k<0)continue;L[k]+=w*gl;Rr[k]+=w*gr;W[k]+=w*g*rv;if(EC)EC[k]+=w*g*ec}}}
   if(EC){const n=Math.round(song.spb*.75*SR),A=new Float32Array(n),Z=new Float32Array(n);let i=0,l=0,q=0;for(let j=0;j<len;j++){const a=A[i],z=Z[i];l+=.4*(a-l);q+=.4*(z-q);L[j]+=l;Rr[j]+=q;W[j]+=(l+q)*.08;A[i]=EC[j]+q*.42;Z[i]=l*.8;if(++i>=n)i=0}}
   // riverbero
   const AM=[[.62,.84,.75],[1,1,1],[1.35,1.07,1.05],[1.7,1.13,1.1]][song.amb??1],dim=AM[0]*(song.genere==='rock'?1.15:song.genere==='jazz'?1.05:.85),fb=(song.genere==='jazz'?.8:.77)*AM[1],wet=.42*AM[2];
@@ -291,10 +296,10 @@ function suona(song,smp,{muti=[],guad=0,prog}={}){
   const pcm=new Int16Array(buf,44),soft=v=>{const a=Math.abs(v);return a<.6?v:Math.sign(v)*(.6+.38*Math.tanh((a-.6)/.38))},fd=SR*1.5;
   for(let j=0;j<len;j++){let f=(giro?1:Math.min(1,(len-j)/fd))*guad;if(song.sfuma){const q=(len-j)/(len-song.sfuma*SR);if(q<1)f*=q}pcm[j*2]=soft(L[j]*f)*32767;pcm[j*2+1]=soft(Rr[j]*f)*32767}
   for(let k=1;k<rip;k++)pcm.copyWithin(k*len*2,0,len*2);
-  return{wav:buf,guad};
+  return{wav:buf,guad,vs};
 }
 const api={MIXV,SCENE,scena,posizione,arrangia,nuovo,nuovaSez,pulisci,daBrano,giri,ritmo,RITMI,CH,NOMI,LEAD,PARTI,scalaMel,componi,suona,prepara,SR};if(typeof module!=='undefined')module.exports=api;else root.Motore=api;
 // uso come Worker
-if(typeof WorkerGlobalScope!=='undefined'&&root instanceof WorkerGlobalScope){const smp={};root.onmessage=({data:m})=>{try{if(m.smp){for(const k in m.smp)smp[k]=prepara(k,m.info[k],m.smp[k]);return}
-  const o=suona(m.song,smp,{muti:m.muti,guad:m.guad,prog:p=>root.postMessage({id:m.id,prog:p})});root.postMessage({id:m.id,...o},[o.wav])}catch(e){root.postMessage({id:m.id,err:String(e.message||e)})}}}
+if(typeof WorkerGlobalScope!=='undefined'&&root instanceof WorkerGlobalScope){const smp={};root.onmessage=({data:m})=>{try{if(m.smp){for(const k in m.smp)smp[k]=prepara(k,m.info[k],m.smp[k]);return}if(m.voce){for(const k in m.voce){if(m.voce[k])smp[k]={x:m.voce[k]};else delete smp[k]}return}
+  const o=suona(m.song,smp,{muti:m.muti,guad:m.guad,vs:m.song.vs,prog:p=>root.postMessage({id:m.id,prog:p})});root.postMessage({id:m.id,...o},[o.wav])}catch(e){root.postMessage({id:m.id,err:String(e.message||e)})}}}
 })(typeof self!=='undefined'?self:globalThis);
