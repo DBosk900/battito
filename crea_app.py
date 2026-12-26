@@ -29,6 +29,14 @@ r('</body></html>', '''<script>
 {
   const e=document.getElementById('inst'),app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
   if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{if(!app){e.textContent='Pronto anche senza internet. Per installarlo: tocca Condividi, poi Aggiungi alla schermata Home.';e.hidden=false}}).catch(()=>{});
+  if('serviceWorker'in navigator&&location.protocol!=='file:'){
+    // versione nuova: si attiva quando lo chiedi, mai mentre registri
+    const g=document.getElementById('agg'),b=document.getElementById('aggb');let chiesto=false,ult=Date.now();
+    navigator.serviceWorker.ready.then(r=>{const v=()=>{if(r.waiting&&navigator.serviceWorker.controller)g.hidden=false};v();r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',v)});
+      b.onclick=()=>{if(document.querySelector('.rec.on')){g.firstElementChild.textContent='Finisci prima la registrazione, poi aggiorna.';return}chiesto=true;b.disabled=true;if(r.waiting)r.waiting.postMessage('attiva');else location.reload()};
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ult>18e5){ult=Date.now();r.update().catch(()=>{})}})});
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(chiesto)location.reload()});
+  }
   if(app&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
 </script></body></html>''')
@@ -46,10 +54,11 @@ tutti = sorted(str(f.relative_to(A)) for f in A.rglob('*') if f.is_file() and f.
 audio = [f for f in tutti if f.startswith('suoni/')]; base = [f for f in tutti if f not in audio]
 h = lambda l: hashlib.sha256(b''.join(f.encode() + (A / f).read_bytes() for f in l)).hexdigest()[:10]
 # i suoni hanno un deposito a parte: un aggiornamento dell'app non li scarica di nuovo
-(A / 'sw.js').write_text("""// Salva Battito sul dispositivo. Una nuova versione si attiva alla riapertura.
+(A / 'sw.js').write_text("""// Salva Battito sul dispositivo. Una nuova versione si attiva alla riapertura o con Aggiorna ora.
 const V='battito-app-%s',U='battito-suoni-%s',F=%s,G=%s;
 const metti=(n,l)=>caches.open(n).then(c=>Promise.all(l.map(async u=>{if(!await c.match(u))await c.add(new Request(u,{cache:'reload'}))})));
 self.addEventListener('install',e=>e.waitUntil(Promise.all([metti(V,F),metti(U,G)])));
+self.addEventListener('message',e=>{if(e.data==='attiva')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('battito-')&&n!==V&&n!==U).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
   const u=e.request.mode==='navigate'?'./':e.request;e.respondWith(caches.open(V).then(c=>c.match(u,{ignoreSearch:true})).then(r=>r||caches.open(U).then(c=>c.match(u,{ignoreSearch:true}))).then(r=>r||fetch(e.request)))});

@@ -1,6 +1,6 @@
 # Battito
 
-Studio musicale da telefono per rock, jazz e blues: un gruppo che suona brani sempre nuovi, un editor per comporre, strumenti dal vivo, registrazione della voce, accordatore, spartito, lezioni e libreria. Si installa sulla schermata Home e funziona senza internet. Brani e registrazioni restano sul dispositivo.
+Studio musicale da telefono per rock, jazz e blues: un gruppo che suona brani sempre nuovi, un editor per comporre, strumenti dal vivo, registrazione della voce, accordatore, spartito, lezioni e libreria. Impostazioni per testo, contrasto, animazioni, mancini e nomi delle note; cestino di 30 giorni e copia di sicurezza. Si installa sulla schermata Home e funziona senza internet. Brani e registrazioni restano sul dispositivo.
 
 **Apri:** https://dbosk900.github.io/battito/
 
