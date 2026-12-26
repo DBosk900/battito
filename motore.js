@@ -270,7 +270,7 @@ function suona(song,smp,{muti=[],guad=0,prog}={}){
   // un charleston chiuso ferma quello aperto
   const hats=on.filter(e=>e.dr&&(e.n===3||e.n===4||e.n===5));
   for(const e of on){if(prog&&++cnt%400===0)prog(cnt/on.length*.7);
-    const s=smp[e.k],mq=song.mix?.[e.p],[g1,p0,r0,rel]=mx[e.p],g0=mq?g1*(mq[0]/100)**1.5:g1,rv=mq?r0*mq[2]/100:r0,ton=mq?mq[3]/50:0,ec=mq&&EC?mq[4]/100*.6:0;if(!s||!g0)continue;let i,rate=1;
+    const s=smp[e.k],mq=e.mx?null:song.mix?.[e.p],[g1,p0,r0,rel]=e.mx||mx[e.p],g0=mq?g1*(mq[0]/100)**1.5:g1,rv=mq?r0*mq[2]/100:r0,ton=mq?mq[3]/50:0,ec=mq&&EC?mq[4]/100*.6:0;if(!s||!g0)continue;let i,rate=1;
     if(e.dr)i=e.n;else{i=0;for(let j=1;j<s.n.length;j++)if(Math.abs(s.n[j]-e.n)<Math.abs(s.n[i]-e.n))i=j;rate=2**((e.n-s.n[i])/12)}
     let d=e.dr?s.L/SR:e.d;if(e.dr&&e.n===4){const h=hats.find(q=>q.t>e.t+.03);if(h)d=Math.min(d,h.t-e.t)}
     const st=Math.round(e.t*SR),base=i*s.S+s.o,rl=rel*SR,dn=d*SR,tot=Math.min(len-st,dn+rl|0),pan=(e.pan??(e.dr?[0,0,-.1,.35,.35,.35,-.4,-.4,.3,.25,0,-.3][e.n]:p0)),a=(Math.max(-1,Math.min(1,pan+(mq?mq[1]/100:0)))+1)*Math.PI/4,g=g0*e.v**1.5,gl=g*Math.cos(a)*1.3,gr=g*Math.sin(a)*1.3,x=s.x,lim=s.L-2;
