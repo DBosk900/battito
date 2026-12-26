@@ -22,7 +22,7 @@ r('<style>\n', '''<style>
 @font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(caratteri/figtree.woff2) format("woff2")}
 @font-face{font-family:Shrikhand;font-weight:400;font-display:swap;src:url(caratteri/shrikhand.woff2) format("woff2")}
 ''')
-r('</style>', '''main{padding-top:env(safe-area-inset-top,0px)}body{-webkit-touch-callout:none}#inst{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--off)}
+r('</style>', '''main{padding-top:env(safe-area-inset-top,0px)}@media(display-mode:standalone){html{min-height:calc(100% + env(safe-area-inset-top,0px))}}#inst{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--off)}
 </style>''')
 r('<footer>', '<p id="inst" hidden></p>\n<footer>')
 r('</body></html>', '''<script>
